@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Zoom through the scales | M³ Multiscale Material Mechanics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--gold:#ffcc33;--soft:#ffde7a;--night:#0c0508}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--night);color:#fff8e6;font:17px/1.55 "Open Sans",Arial,sans-serif;overflow:hidden}
+#stage{position:relative;height:100%;overflow:hidden;touch-action:pan-y}
+.scene{position:absolute;inset:0;visibility:hidden}
+.pic{position:absolute;inset:0;background-size:cover;background-position:var(--p,50% 50%);transform-origin:var(--o,65% 50%);will-change:transform}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,5,8,.94) 0,rgba(12,5,8,.8) 30%,rgba(12,5,8,.12) 64%,rgba(12,5,8,0)),linear-gradient(0deg,rgba(12,5,8,.92) 0,rgba(12,5,8,0) 32%)}
+.ring{position:absolute;border:3px solid var(--gold);border-radius:50%;box-shadow:0 0 40px rgba(255,204,51,.45),inset 0 0 40px rgba(255,204,51,.25);transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+.txt{position:absolute;left:clamp(20px,8vw,130px);top:46%;transform:translateY(-50%);width:min(480px,84vw)}
+.txt .scale{margin:0 0 .15em;color:var(--gold);font-weight:700;font-size:clamp(46px,7.2vw,104px);line-height:1}
+h1,h2{margin:.25em 0 .4em;color:var(--soft);font-weight:700;line-height:1.1;font-size:clamp(25px,2.6vw,37px)}
+h1{color:var(--gold);white-space:nowrap;font-size:clamp(40px,6vw,86px);line-height:1.02;margin:0 0 .3em}
+.txt p{margin:0 0 1em}.txt small{display:block;color:#e2cfae;font-size:14px}
+a{color:var(--gold);font-weight:600}
+#bar{position:absolute;left:clamp(20px,8vw,130px);right:clamp(20px,8vw,130px);bottom:26px;display:flex;gap:26px;align-items:center}
+button{font:700 17px "Open Sans",Arial,sans-serif;cursor:pointer}
+#go{flex:none;min-width:148px;height:52px;border:0;background:var(--gold);color:#3a0010}
+#go:hover{background:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#track{flex:1}
+#r{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:grab;display:block}
+#r::-webkit-slider-runnable-track{height:4px;background:var(--gold)}
+#r::-moz-range-track{height:4px;background:var(--gold)}
+#r::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#7a0019;border:4px solid var(--gold)}
+#r::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#7a0019;border:4px solid var(--gold)}
+#stops{display:flex;justify-content:space-between}
+#stops button{background:none;border:0;color:#ecd9b4;font-weight:600;font-size:15px;min-height:36px;padding:0;width:0;overflow:visible;white-space:nowrap;display:flex;justify-content:center}
+#stops button:first-child{justify-content:flex-start}#stops button:last-child{justify-content:flex-end}
+#stops button[aria-current=true]{color:var(--gold);font-weight:700}
+@media(max-width:760px){
+.txt{top:auto;bottom:138px;transform:none}.shade{background:linear-gradient(0deg,rgba(12,5,8,.97) 0,rgba(12,5,8,.9) 48%,rgba(12,5,8,.05) 78%)}
+.pic{left:0;right:0;bottom:44%}
+.txt p{font-size:16px;line-height:1.45}#bar{flex-direction:column;align-items:stretch;gap:0;bottom:8px}#go{height:44px;order:2;width:100%}#stops button{font-size:13px}}
+#tabs{position:absolute;z-index:11;top:20px;left:clamp(20px,8vw,130px);right:20px;display:flex;gap:10px;flex-wrap:wrap}
+#tabs button{background:rgba(12,5,8,.7);border:1px solid #a5842c;color:#ecd9b4;font-size:15px;font-weight:600;min-height:44px;padding:6px 16px}
+#tabs button[aria-pressed=true]{background:#7a0019;border-color:var(--gold);color:var(--gold)}
+#cr{position:absolute;z-index:11;right:18px;top:26px;margin:0;font-size:13px;color:#ecd9b4;text-shadow:0 0 6px #0c0508,0 0 6px #0c0508}
+.txt{top:50%}.txt .scale{font-size:clamp(34px,4.6vw,68px)}.shade{background:linear-gradient(90deg,rgba(12,5,8,.95) 0,rgba(12,5,8,.84) 32%,rgba(12,5,8,0) 60%),linear-gradient(0deg,rgba(12,5,8,.94) 0,rgba(12,5,8,0) 30%)}
+.pic{background-position:100% 50%}#stops button{font-size:14px}.txt h2{font-size:clamp(20px,2vw,28px)}
+@media(max-width:760px){#cr{top:58px;right:10px;font-size:11px}#tabs{top:8px;left:12px;right:12px;gap:6px}#tabs button{font-size:13px;padding:4px 10px;flex:1}.txt{bottom:132px;top:auto}.pic{top:60px;bottom:50%}#stops button{font-size:11px}.shade{background:linear-gradient(0deg,rgba(12,5,8,1) 0,rgba(12,5,8,1) 46%,rgba(12,5,8,0) 62%)}}
+@media(min-width:761px){.card .pic{left:46%;right:3%;top:3%;bottom:17%;background-size:contain;background-repeat:no-repeat;background-position:center}.card .shade{background:none}}
+@media(max-width:760px){.card .pic{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#fff}#stops button:not([aria-current=true]){color:transparent}#stops button[aria-current=true]{font-size:14px}}
+</style></head><body><div id="stage"><div id="tabs"><button data-k="interfaces">Interfaces</button><button data-k="pharma">Pharmaceutical crystals</button><button data-k="extreme">Extreme conditions</button></div><p id="cr">Representative illustrations</p><div class="ring" id="ring"></div><div id="bar"><button id="go">Zoom in</button><div id="track"><input id="r" type="range" min="0" max="4" step="0.01" value="0" aria-label="Length scale"><div id="stops"></div></div></div>
+</div>
+<script>{
+const DATA={"interfaces": {"t": "Interfaces", "u": "interfaces", "s": [{"n": "Thin film", "q": "How strong can a thin film be?", "b": "We build metal films from alternating nanoscale layers.", "i": "img/raw-interfaces-1.jpg"}, {"n": "Nanolayers", "q": "What do thinner layers change?", "b": "Two metals, stacked again and again. Finer layers leave dislocations less room to move.", "i": "img/raw-interfaces-2.jpg"}, {"n": "3D interface", "q": "What if a boundary had thickness?", "b": "We compare sharp and extended interfaces to see how they add strength.", "i": "img/raw-interfaces-3.jpg"}, {"n": "Dislocations", "q": "What happens when a defect meets a boundary?", "b": "With our collaborators, we model how dislocations cross or stop at interfaces.", "i": "img/raw-interfaces-4.jpg"}]}, "pharma": {"t": "Pharmaceutical crystals", "u": "molecular-crystals", "s": [{"n": "Bulk powder", "q": "What happens inside a mill?", "b": "A tablet starts as millions of tiny organic crystals. How each one deforms or cracks decides how well it mills.", "i": "img/raw-pharma-1.jpg"}, {"n": "Single crystal", "q": "What can one crystal tell us?", "b": "We test single organic crystals one face at a time, and film them under high-speed impact.", "i": "img/raw-pharma-2.jpg"}, {"n": "Nanoindent", "q": "How does a crystal push back?", "b": "A sharp tip measures stiffness and hardness, and shows how layers slip and pile up.", "i": "img/raw-pharma-3.jpg"}, {"n": "Micropillar", "q": "How does a tiny crystal yield?", "b": "We carve pillars thinner than a human hair with an ion beam, then compress them inside an electron microscope.", "i": "img/raw-pharma-4.jpg"}, {"n": "Crystal lattice", "q": "Which planes slip first?", "b": "Energy frameworks map how strongly neighboring molecules hold together.", "i": "img/raw-pharma-5.jpg"}, {"n": "Molecules", "q": "Can we predict it from the molecule up?", "b": "DFT, force fields and molecular dynamics link molecular interactions to the behavior we measure.", "i": "img/raw-pharma-6.jpg"}]}, "extreme": {"t": "Extreme conditions", "u": "extreme-conditions", "s": [{"n": "Component", "q": "How long will a reactor part last?", "b": "Years of heat, stress and radiation slowly change metal from the inside.", "i": "img/raw-extreme-1.jpg"}, {"n": "Grains", "q": "How do grains shape strength?", "b": "Heat treatment reshapes the grains, and the grains shape how the steel holds up.", "i": "img/raw-extreme-2.jpg"}, {"n": "Nanoindents", "q": "Can small tests predict long lives?", "b": "Hot nanoindentation, at up to 700 °C, helps us predict how long a steel will last.", "i": "img/raw-extreme-3.jpg"}, {"n": "Radiation defects", "q": "What does radiation leave behind?", "b": "Helium bubbles and dislocation loops harden metals and make them brittle.", "i": "img/raw-extreme-4.jpg"}]}};let S=[],N=[];const r=document.getElementById('r'),go=document.getElementById('go'),ring=document.getElementById('ring'),stage=document.getElementById('stage'),stops=document.getElementById('stops');
+let p=0,raf=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ringEl=ring;function load(k){cancelAnimationFrame(raf);p=0;S.forEach(x=>x.remove());N=DATA[k].s.map(x=>x.n);DATA[k].s.forEach((x,i)=>{const e=document.createElement('section');e.className='scene';e.style.setProperty('--o','67% 48%');e.innerHTML=`<div class="pic" style="background-image:url(${x.i})" role="img" aria-label="${x.n}"></div><div class="shade"></div><div class="txt"><p class="scale">${x.n}</p><h2>${x.q}</h2><p>${x.b}</p><p><a href="https://mara.cems.umn.edu/research#${DATA[k].u}" target="_top">See the research</a></p></div>`;stage.insertBefore(e,ringEl)});S=[...document.querySelectorAll('.scene')];r.max=S.length-1;stops.innerHTML=N.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));draw()}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function draw(){
+  const a=Math.min(Math.floor(p),S.length-1),f=p-a,W=stage.clientWidth,H=stage.clientHeight,cx=W<=760?W*.5:W*.66,cy=W<=760?H*.28:H*.42,R=Math.hypot(W,H);
+  S.forEach((s,i)=>{const on=i===a||(i===a+1&&f>0);s.style.visibility=on?'visible':'hidden';s.style.zIndex=i;if(!on)return;
+    const pic=s.firstElementChild,t=s.querySelector('.txt');
+    if(i===a){pic.style.transform=calm?'none':`scale(${1+f*f*3.2})`;s.style.clipPath='none';t.style.opacity=Math.max(0,1-f*3.2)}
+    else{const g=f*f;s.style.clipPath=calm?'none':`circle(${g*R}px at ${cx}px ${cy}px)`;s.style.opacity=calm?f:1;pic.style.transform=calm?'none':`scale(${1.7-.7*f})`;t.style.opacity=Math.max(0,(f-.72)/.28)}
+    if(i===a)s.style.opacity=1;
+    s.querySelectorAll('a').forEach(l=>l.tabIndex=Math.abs(p-i)<.3?0:-1)});
+  const d=2*f*f*R;ring.style.cssText=`left:${cx}px;top:${cy}px;width:${d}px;height:${d}px;z-index:9;opacity:${f>0&&!calm?1:0}`;
+  document.getElementById('bar').style.zIndex=10;r.value=p;const k=Math.round(p);r.setAttribute('aria-valuetext',N[k]);
+  [...stops.children].forEach((b,i)=>b.setAttribute('aria-current',i===k));go.textContent=k===S.length-1?'Zoom back out':'Zoom in';
+}
+function to(t){cancelAnimationFrame(raf);const s=p,t0=performance.now(),D=calm?350:Math.min(3200,1500*Math.max(1,Math.abs(t-s)*.75));
+  const step=n=>{const x=Math.min(1,(n-t0)/D);p=s+(t-s)*ease(x);if(x===1)p=t;draw();if(x<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+r.addEventListener('input',()=>{cancelAnimationFrame(raf);p=+r.value;draw()});
+r.addEventListener('change',()=>to(Math.round(p)));
+r.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(k){e.preventDefault();to(Math.max(0,Math.min(S.length-1,Math.round(p)+k)))}});
+stops.addEventListener('click',e=>{const b=e.target.closest('button');if(b)to(+b.dataset.i)});
+go.addEventListener('click',()=>to(Math.round(p)===S.length-1?0:Math.round(p)+1));
+let x0=null;stage.addEventListener('pointerdown',e=>{x0=e.target.closest('#bar,#tabs,a')?null:e.clientX});
+stage.addEventListener('pointerup',e=>{if(x0===null)return;const d=x0-e.clientX;x0=null;if(Math.abs(d)>50)to(Math.max(0,Math.min(S.length-1,Math.round(p)+Math.sign(d))))});
+stage.addEventListener('click',e=>{const l=e.target.closest('[data-go]');if(l){e.preventDefault();parent.postMessage({m3go:l.dataset.go},'*')}});
+addEventListener('resize',draw);document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(b.dataset.k)});load('interfaces');
+}</script></body></html>
